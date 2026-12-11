@@ -1,4 +1,3 @@
-
 from flask import Flask
 from flask_cors import CORS
 from dotenv import load_dotenv
@@ -9,7 +8,6 @@ import os
 load_dotenv()
 
 api = Flask(__name__)
-
 api.config['UPLOAD_FOLDER'] = './static/fotos/'
 
 CORS(api, resources={
@@ -24,9 +22,8 @@ DB_PASSWORD = os.getenv("DB_PASSWORD")
 DB_HOST = os.getenv("DB_HOST")
 
 api.config['SQLALCHEMY_DATABASE_URI'] = (
-    f"postgresql+psycopg2://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+    f"postgresql+psycopg2://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}?sslmode=require"
 )
-
 api.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(api)
@@ -37,9 +34,12 @@ jwt = JWTManager(api)
 # Importar modelos
 from models import personaModel, usuarioModel
 
+# Crear tablas en Supabase si no existen
+with api.app_context():
+    db.create_all()
+
 # Registrar rutas
 from routers.usuarioRouter import usuarioRuta
-
 api.register_blueprint(usuarioRuta)
 
 @api.route('/')
